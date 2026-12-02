@@ -66,8 +66,8 @@ Pakistan’s premier destination for certified luxury timepieces. Authentic luxu
             {/* Social Icons & WhatsApp Quick Connect */}
             <div className="flex items-center gap-3 pt-2">
               {[
-                { icon: FaInstagram, href: "https://instagram.com/idealwatches.pk", label: "Instagram" },
-                { icon: FaFacebookF, href: "https://facebook.com/idealwatches.pk", label: "Facebook" },
+                { icon: FaInstagram, href: "https://www.instagram.com/ideal_watches1/", label: "Instagram" },
+                { icon: FaFacebookF, href: "https://www.facebook.com/profile.php?id=61566638992348#", label: "Facebook" },
               ].map((social, index) => {
                 const Icon = social.icon;
                 return (
