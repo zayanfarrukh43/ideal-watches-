@@ -1,5 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
+// Small copy of src/assets/Logonew.png (200px)
+import logo from "../../assets/Logonew-small.png";
 import {
   FaInstagram,
   FaFacebookF,
@@ -42,7 +44,8 @@ const Footer = ({ bgColor = "bg-zinc-950" }) => {
 
           {/* Brand & Narrative Column */}
           <div className="lg:col-span-4 sm:col-span-2 space-y-4">
-            <Link to="/">
+            <Link to="/" className="inline-flex items-center gap-3">
+              <img src={logo} alt="Ideal Watches logo" className="h-12 w-12 object-contain" />
               <h3
                 className="text-2xl sm:text-3xl font-light tracking-wider text-white hover:text-[#D4AF37] transition-colors duration-200"
                 style={{ fontFamily: "Cormorant Garamond, serif" }}

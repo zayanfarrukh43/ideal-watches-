@@ -10,6 +10,8 @@ import {
 } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
 import CartDrawer from "./CartDrawer";
+// Small copy of src/assets/Logonew.png (200px) so the header loads fast
+import logo from "../../assets/Logonew-small.png";
 import { productImage as optimizeImage, IMAGE_SIZES } from "../../utils/productImage";
 
 const API_BASE_URL = "https://backen-watches.vercel.app";
@@ -143,19 +145,22 @@ const Header = () => {
           {/* ========================= */}
           <div className="hidden lg:flex items-center justify-between h-20 gap-8">
             {/* Logo */}
-            <Link to="/" className="flex-shrink-0 group">
-              <h1
-                className="text-3xl xl:text-4xl font-light tracking-[0.35em] text-white leading-none group-hover:text-[#D4AF37] transition-colors duration-300"
-                style={{ fontFamily: "Cormorant Garamond, serif" }}
-              >
-                IDEAL
-              </h1>
-              <p
-                className="text-[9px] tracking-[0.5em] text-zinc-400 mt-1 uppercase font-light"
-                style={{ fontFamily: "Montserrat, sans-serif" }}
-              >
-                Watches
-              </p>
+            <Link to="/" className="flex-shrink-0 group flex items-center gap-3">
+              <img src={logo} alt="Ideal Watches logo" className="h-14 w-14 object-contain" />
+              <div>
+                <h1
+                  className="text-3xl xl:text-4xl font-light tracking-[0.35em] text-white leading-none group-hover:text-[#D4AF37] transition-colors duration-300"
+                  style={{ fontFamily: "Cormorant Garamond, serif" }}
+                >
+                  IDEAL
+                </h1>
+                <p
+                  className="text-[9px] tracking-[0.5em] text-zinc-400 mt-1 uppercase font-light"
+                  style={{ fontFamily: "Montserrat, sans-serif" }}
+                >
+                  Watches
+                </p>
+              </div>
             </Link>
 
             {/* Right Side Icons */}
@@ -249,13 +254,16 @@ const Header = () => {
               <FaBars className="text-base" />
             </button>
 
-            <Link to="/" className="text-center">
-              <h1 className="text-2xl font-light tracking-[0.3em] text-white leading-none" style={{ fontFamily: "Cormorant Garamond, serif" }}>
-                IDEAL
-              </h1>
-              <p className="text-[8px] tracking-[0.4em] text-zinc-400 uppercase mt-0.5 font-light" style={{ fontFamily: "Montserrat, sans-serif" }}>
-                Watches
-              </p>
+            <Link to="/" className="flex items-center gap-2">
+              <img src={logo} alt="Ideal Watches logo" className="h-10 w-10 object-contain" />
+              <div className="text-center">
+                <h1 className="text-2xl font-light tracking-[0.3em] text-white leading-none" style={{ fontFamily: "Cormorant Garamond, serif" }}>
+                  IDEAL
+                </h1>
+                <p className="text-[8px] tracking-[0.4em] text-zinc-400 uppercase mt-0.5 font-light" style={{ fontFamily: "Montserrat, sans-serif" }}>
+                  Watches
+                </p>
+              </div>
             </Link>
 
             <div className="flex items-center gap-4">
@@ -375,6 +383,7 @@ const Header = () => {
               <div className="pb-6 border-b border-zinc-800/80">
                 <div className="flex justify-between items-start">
                   <div>
+                    <img src={logo} alt="Ideal Watches logo" className="h-12 w-12 object-contain mb-3" />
                     <h2 className="text-2xl text-white tracking-[0.3em] font-light" style={{ fontFamily: "Cormorant Garamond, serif" }}>
                       IDEAL
                     </h2>
