@@ -32,8 +32,8 @@ const Header = () => {
 
   const categories = [
     { name: "Home", href: "/" },
-    { name: "About Us", href: "/about" },
-    { name: "Contact Us", href: "/contact" },
+    // { name: "About Us", href: "/about" },
+    // { name: "Contact Us", href: "/contact" },
     { name: "Collections", href: "/collections" },
     { name: "Watches", href: "/watches" },
     { name: "Best Sellers", href: "/best" },

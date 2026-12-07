@@ -18,7 +18,7 @@ const Home = () => {
 <VideoBanner />
       <GenderCollection />
       <ShopByStyle />
-       <HeritageSection />
+       {/* <HeritageSection /> */}
       {/* <PromotionalBanner /> */}
       <ImageBanner />
       <NewsletterSection />
