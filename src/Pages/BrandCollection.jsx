@@ -18,8 +18,7 @@ const BrandCollection = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Filter States
-  const [selectedGender, setSelectedGender] = useState("All");
+  // Filter States (gender is not a filter here: the page is split into Men and Women sections)
   const [selectedStrap, setSelectedStrap] = useState("All");
   const [maxPrice, setMaxPrice] = useState(15000000);
   const [sortBy, setSortBy] = useState("default");
@@ -71,25 +70,37 @@ const BrandCollection = () => {
       const productBrandSlug = productBrandStr.toLowerCase().trim().replace(/\s+/g, "-");
       
       const isExactBrand = productBrandSlug === currentSlug;
-      
-      const productGender = product.gender || product.category || "Unisex";
-      const matchesGender = selectedGender === "All" || productGender.toLowerCase() === selectedGender.toLowerCase();
-      
+
       const productStrap = product.strap || product.specifications?.strap || "Leather";
       const matchesStrap = selectedStrap === "All" || productStrap.toLowerCase().includes(selectedStrap.toLowerCase());
-      
+
       const matchesPrice = (Number(product.price) || 0) <= maxPrice;
 
-      return isExactBrand && matchesGender && matchesStrap && matchesPrice;
+      return isExactBrand && matchesStrap && matchesPrice;
     }).sort((a, b) => {
       if (sortBy === "price-low") return (a.price || 0) - (b.price || 0);
       if (sortBy === "price-high") return (b.price || 0) - (a.price || 0);
       return 0;
     });
-  }, [watches, brandName, selectedGender, selectedStrap, maxPrice, sortBy]);
+  }, [watches, brandName, selectedStrap, maxPrice, sortBy]);
+
+  // Split this brand's watches into the Men and Women sections.
+  // Unisex watches suit both, so they appear in both sections.
+  const genderOf = (product) => (product.gender || "Unisex").toLowerCase().trim();
+  const menProducts = useMemo(
+    () => brandProducts.filter((p) => ["men", "unisex"].includes(genderOf(p))),
+    [brandProducts]
+  );
+  const womenProducts = useMemo(
+    () => brandProducts.filter((p) => ["women", "unisex"].includes(genderOf(p))),
+    [brandProducts]
+  );
+
+  const scrollToSection = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const resetFilters = () => {
-    setSelectedGender("All");
     setSelectedStrap("All");
     setMaxPrice(15000000);
     setSortBy("default");
@@ -105,6 +116,104 @@ const BrandCollection = () => {
     }
     return imageSource.url || imageSource;
   };
+
+  // One product card (used by both the Men and Women sections)
+  const renderProductCard = (product) => {
+    const productId = product._id || product.id;
+    const productImage = renderImage(product.images || product.image);
+    const productStrap = product.strap || product.specifications?.strap || product.category || "Watch";
+    const productGender = product.gender || product.category || "Unisex";
+    const cartItem = {
+      id: productId,
+      name: product.name,
+      price: product.price,
+      image: productImage,
+      ref: product.referenceNo,
+    };
+
+    return (
+      <div
+        key={productId}
+        onClick={() => navigate(`/product/${productId}`)}
+        className="group bg-white border border-gray-200 rounded-sm p-3 sm:p-4 flex flex-col justify-between hover:shadow-md hover:border-[#D4AF37] transition-all duration-300 cursor-pointer"
+      >
+        <div className="relative w-full aspect-square bg-white rounded-sm p-1 sm:p-3 flex items-center justify-center overflow-hidden mb-3 sm:mb-4">
+          <img
+            src={optimizeImage(productImage, IMAGE_SIZES.card)}
+            alt={product.name}
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+
+        <div className="space-y-1.5 sm:space-y-2">
+          <span className="text-[9px] sm:text-[10px] text-gray-500 uppercase tracking-wider sm:tracking-widest font-semibold block truncate">
+            {productStrap} • {productGender}
+          </span>
+          <h3
+            className="text-sm sm:text-base font-semibold text-gray-900 leading-snug line-clamp-2 min-h-[2.5em] group-hover:text-[#B8901F] transition-colors"
+            style={{ fontFamily: "Cormorant Garamond, serif" }}
+          >
+            {product.name}
+          </h3>
+          <p className="text-xs sm:text-sm font-bold text-gray-900 whitespace-nowrap" style={{ fontFamily: "Montserrat, sans-serif" }}>
+            PKR {(product.price || 0).toLocaleString()}
+          </p>
+
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              addToCart && addToCart(cartItem);
+            }}
+            className="w-full mt-1 sm:mt-2 h-9 sm:h-10 bg-gray-900 hover:bg-[#D4AF37] text-white hover:text-black rounded-sm text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-all duration-300 flex items-center justify-center gap-2 font-medium cursor-pointer"
+          >
+            <FaShoppingBag className="text-xs shrink-0" /> Add To Cart
+          </button>
+
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              buyNow && buyNow(cartItem);
+              navigate("/checkout");
+            }}
+            className="w-full h-9 sm:h-10 bg-[#D4AF37] hover:bg-[#b8952b] text-black rounded-sm text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-all duration-300 flex items-center justify-center gap-2 font-medium cursor-pointer"
+          >
+            Buy Now
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  // A titled section (Men / Women) with its own paginated grid
+  const renderGenderSection = (id, title, products) => (
+    <section id={id} className="scroll-mt-28 space-y-5">
+      <div className="flex items-end justify-between gap-4 border-b border-gray-200 pb-3">
+        <h2
+          className="text-2xl sm:text-3xl font-light tracking-wide text-gray-900 uppercase"
+          style={{ fontFamily: "Cormorant Garamond, serif" }}
+        >
+          {title} <span className="text-[#D4AF37]">Watches</span>
+        </h2>
+        <span className="text-[11px] text-gray-500 uppercase tracking-wider whitespace-nowrap" style={{ fontFamily: "Montserrat, sans-serif" }}>
+          {products.length} Timepiece{products.length !== 1 ? "s" : ""}
+        </span>
+      </div>
+
+      {products.length === 0 ? (
+        <p className="text-xs text-gray-500 py-8 text-center bg-gray-50 border border-gray-200 rounded-sm">
+          No {title.toLowerCase()}'s {formattedBrandTitle} watches match right now.
+        </p>
+      ) : (
+        <Paginated items={products}>
+          {(pageItems) => (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+              {pageItems.map(renderProductCard)}
+            </div>
+          )}
+        </Paginated>
+      )}
+    </section>
+  );
 
   if (loading) {
     return (
@@ -147,6 +256,25 @@ const BrandCollection = () => {
             >
               {formattedBrandTitle} <span className="text-[#D4AF37]">Collection</span>
             </h1>
+
+            {/* Jump to the Men / Women sections */}
+            {brandProducts.length > 0 && (
+              <div className="flex gap-2 mt-4">
+                {[
+                  { id: "brand-men", label: "Men", count: menProducts.length },
+                  { id: "brand-women", label: "Women", count: womenProducts.length },
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => scrollToSection(s.id)}
+                    className="px-4 py-2 border border-gray-300 rounded-sm text-[11px] font-semibold uppercase tracking-widest text-gray-800 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-black transition-colors cursor-pointer"
+                    style={{ fontFamily: "Montserrat, sans-serif" }}
+                  >
+                    {s.label} ({s.count})
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-between md:justify-end gap-4">
@@ -194,27 +322,6 @@ const BrandCollection = () => {
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
               </select>
-            </div>
-
-            {/* Gender Filter */}
-            <div className="space-y-2 border-t border-gray-200 pt-4">
-              <label className="text-xs font-semibold uppercase text-gray-700 tracking-wider block" style={{ fontFamily: "Montserrat, sans-serif" }}>
-                Gender / Category
-              </label>
-              <div className="space-y-1.5 text-xs text-gray-600 font-light">
-                {["All", "Men", "Women", "Unisex"].map((gender) => (
-                  <label key={gender} className="flex items-center gap-2.5 cursor-pointer hover:text-black transition-colors">
-                    <input
-                      type="radio"
-                      name="gender"
-                      checked={selectedGender === gender}
-                      onChange={() => setSelectedGender(gender)}
-                      className="accent-[#D4AF37] cursor-pointer"
-                    />
-                    <span>{gender}</span>
-                  </label>
-                ))}
-              </div>
             </div>
 
             {/* Strap Filter */}
@@ -274,77 +381,10 @@ const BrandCollection = () => {
                 </Link>
               </div>
             ) : (
-              <Paginated items={brandProducts}>
-                {(pageItems) => (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
-                    {pageItems.map((product) => {
-                      const productId = product._id || product.id;
-                      const productImage = renderImage(product.images || product.image);
-                      const productStrap = product.strap || product.specifications?.strap || product.category || "Watch";
-                      const productGender = product.gender || product.category || "Unisex";
-                      const cartItem = {
-                        id: productId,
-                        name: product.name,
-                        price: product.price,
-                        image: productImage,
-                        ref: product.referenceNo,
-                      };
-    
-                      return (
-                        <div
-                          key={productId}
-                          onClick={() => navigate(`/product/${productId}`)}
-                          className="group bg-white border border-gray-200 rounded-sm p-3 sm:p-4 flex flex-col justify-between hover:shadow-md hover:border-[#D4AF37] transition-all duration-300 cursor-pointer"
-                        >
-                          <div className="relative w-full aspect-square bg-white rounded-sm p-1 sm:p-3 flex items-center justify-center overflow-hidden mb-3 sm:mb-4">
-                            <img
-                              src={optimizeImage(productImage, IMAGE_SIZES.card)}
-                              alt={product.name}
-                              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                            />
-                          </div>
-    
-                          <div className="space-y-1.5 sm:space-y-2">
-                            <span className="text-[9px] sm:text-[10px] text-gray-500 uppercase tracking-wider sm:tracking-widest font-semibold block truncate">
-                              {productStrap} • {productGender}
-                            </span>
-                            <h3 
-                              className="text-sm sm:text-base font-semibold text-gray-900 leading-snug line-clamp-2 min-h-[2.5em] group-hover:text-[#B8901F] transition-colors"
-                              style={{ fontFamily: "Cormorant Garamond, serif" }}
-                            >
-                              {product.name}
-                            </h3>
-                            <p className="text-xs sm:text-sm font-bold text-gray-900 whitespace-nowrap" style={{ fontFamily: "Montserrat, sans-serif" }}>
-                              PKR {(product.price || 0).toLocaleString()}
-                            </p>
-    
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                addToCart && addToCart(cartItem);
-                              }}
-                              className="w-full mt-1 sm:mt-2 h-9 sm:h-10 bg-gray-900 hover:bg-[#D4AF37] text-white hover:text-black rounded-sm text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-all duration-300 flex items-center justify-center gap-2 font-medium cursor-pointer"
-                            >
-                              <FaShoppingBag className="text-xs shrink-0" /> Add To Cart
-                            </button>
-    
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                buyNow && buyNow(cartItem);
-                                navigate("/checkout");
-                              }}
-                              className="w-full h-9 sm:h-10 bg-[#D4AF37] hover:bg-[#b8952b] text-black rounded-sm text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-all duration-300 flex items-center justify-center gap-2 font-medium cursor-pointer"
-                            >
-                              Buy Now
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </Paginated>
+              <div className="space-y-14">
+                {renderGenderSection("brand-men", "Men", menProducts)}
+                {renderGenderSection("brand-women", "Women", womenProducts)}
+              </div>
             )}
           </div>
 
